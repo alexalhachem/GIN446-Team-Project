@@ -72,8 +72,13 @@ def home():
 @app.route("/search")
 def search():
     query = request.args.get("q", "").strip()
-    items = api_client.search(query) if query else []
-    return render_template("results.html", items=items, query=query)
+    items, error = [], None
+    if query:
+        try:
+            items = api_client.search(query)
+        except Exception:
+            error = "Sorry, we couldn't load results right now. Please try again."
+    return render_template("results.html", items=items, query=query, error=error)
 
 
 @app.route("/item/<item_id>")

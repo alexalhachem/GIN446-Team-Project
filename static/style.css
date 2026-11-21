@@ -7,10 +7,15 @@ body { margin:0; font-family: system-ui, Segoe UI, Calibri, sans-serif; color:#1
 .nav nav a { color:#dbe6ff; text-decoration:none; margin-left:1rem; }
 .nav nav a:hover { color:#fff; }
 .nav .who { margin-left:1rem; color:#9db7e8; font-size:.9rem; }
-.container { max-width:980px; margin:0 auto; padding:1.5rem 1.2rem; }
-h1 { color:var(--navy); }
-.hint { color:#64748b; font-size:.95rem; }
-.hint code { background:#eef2f7; padding:.1rem .35rem; border-radius:4px; }
+img { max-width:100%; height:auto; }
+.container { width:100%; max-width:980px; margin:0 auto; padding:2rem 1.2rem 3rem; }
+h1 { color:var(--navy); font-size:2rem; line-height:1.2; margin:0 0 1rem; }
+body { line-height:1.5; }
+p { color:#4b5563; margin:.5rem 0 1rem; }
+a { color:var(--blue); }
+a:hover { color:var(--navy); }
+.hint { color:#475569; font-size:.95rem; }
+.hint code { background:#eef2f7; color:#1f2937; padding:.1rem .35rem; border-radius:4px; }
 .flash { background:#eaf1fb; border:1px solid #c9ddf5; border-radius:8px; padding:.5rem .9rem; margin-bottom:1rem; }
 .flash p { margin:.2rem 0; }
 .error { color:var(--err); display:block; margin:.2rem 0 .6rem; }
@@ -20,7 +25,7 @@ h1 { color:var(--navy); }
        border-radius:8px; font-size:1rem; cursor:pointer; text-decoration:none; display:inline-block; }
 .search button:hover, .btn:hover { background:var(--navy); }
 .btn.remove { background:#c0392b; } .btn.save { background:#2e7d32; }
-.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:1rem; margin-top:1rem; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:1rem; margin-top:1rem; }
 .card { background:var(--bg); border:1px solid var(--line); border-radius:10px; overflow:hidden;
         text-decoration:none; color:#1f2937; display:flex; flex-direction:column; }
 .card img { width:100%; height:150px; object-fit:cover; display:block; }
@@ -28,7 +33,38 @@ h1 { color:var(--navy); }
 .card form { padding:0 .6rem .6rem; }
 .detail .hero { max-width:420px; width:100%; border-radius:12px; margin:.5rem 0 1rem; }
 .description { line-height:1.6; }
-.auth { display:flex; flex-direction:column; gap:.3rem; max-width:360px; }
-.auth label { display:flex; flex-direction:column; font-weight:600; margin-top:.6rem; }
+.auth { display:flex; flex-direction:column; gap:.3rem; width:100%; max-width:360px; }
+.auth label { font-weight:600; margin-top:.6rem; }
+.auth input[aria-invalid=true] { border-color:var(--err); border-width:2px; }
 .auth input { padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; font-size:1rem; }
 .auth button { margin-top:1rem; }
+
+/* ---- Part D: accessibility ---- */
+.skip-link { position:absolute; left:.5rem; top:-4rem; background:#fff; color:var(--navy); padding:.6rem 1rem;
+             border:2px solid var(--navy); border-radius:8px; z-index:10; font-weight:700; }
+.skip-link:focus { top:.5rem; }
+main:focus { outline:none; }
+.footer { border-top:1px solid var(--line); padding:1rem 1.2rem; text-align:center; font-size:.9rem; }
+.footer p { margin:0; color:#4b5563; }
+.error, .alert-error { font-weight:600; }
+
+/* ---- Part C: labels, interaction states, feedback states ---- */
+label { font-weight:600; color:#1f2937; }
+.search label { display:flex; flex-direction:column; flex:1; gap:.3rem; }
+.search { align-items:flex-end; }
+input { font-family:inherit; }
+input:hover { border-color:var(--blue); }
+input:focus { outline:3px solid #9cc3ec; outline-offset:1px; border-color:var(--blue); }
+input:disabled { background:#eef2f7; color:#94a3b8; cursor:not-allowed; }
+button, .btn { transition:background .15s, opacity .15s; }
+button:focus-visible, .btn:focus-visible, a:focus-visible { outline:3px solid #9cc3ec; outline-offset:2px; }
+.btn.remove:hover { background:#962d22; }
+.btn.save:hover { background:#1f5c23; }
+button:disabled, .btn:disabled { opacity:.6; cursor:not-allowed; background:#94a3b8; }
+button.loading { position:relative; cursor:progress; }
+button.loading::after { content:""; display:inline-block; width:.9em; height:.9em; margin-left:.5em; vertical-align:-.1em;
+       border:2px solid #fff; border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.flash.success { background:#e8f5e9; border-color:#b7dfba; color:#1b5e20; }
+.alert-error { background:#fdecea; border:1px solid #f5c2bd; color:var(--err); border-radius:8px; padding:.6rem .9rem; }
+.empty { background:var(--bg); border:1px dashed var(--line); border-radius:10px; padding:1.2rem; text-align:center; }

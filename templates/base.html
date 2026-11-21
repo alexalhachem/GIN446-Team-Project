@@ -7,9 +7,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="nav">
     <a class="brand" href="{{ url_for('home') }}">My Project</a>
-    <nav>
+    <nav aria-label="Main">
       <a href="{{ url_for('home') }}">Home</a>
       {% if current_user %}
         <a href="{{ url_for('favorites') }}">My Favorites</a>
@@ -21,11 +22,27 @@
       {% endif %}
     </nav>
   </header>
-  <main class="container">
+  <main id="main" class="container" tabindex="-1">
     {% with messages = get_flashed_messages() %}
-      {% if messages %}<div class="flash">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
+      {% if messages %}<div class="flash success" role="alert">{% for m in messages %}<p>{{ m }}</p>{% endfor %}</div>{% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="footer"><p>&copy; My Project</p></footer>
+  <script>
+    // Loading state: disable the submit button and show a spinner while the request runs.
+    document.querySelectorAll("form").forEach(function (f) {
+      f.addEventListener("submit", function () {
+        var b = f.querySelector("button");
+        if (b) { b.disabled = true; b.classList.add("loading"); }
+      });
+    });
+    // Restore buttons if the user returns with the Back button.
+    window.addEventListener("pageshow", function () {
+      document.querySelectorAll("button.loading").forEach(function (b) {
+        b.disabled = false; b.classList.remove("loading");
+      });
+    });
+  </script>
 </body>
 </html>
