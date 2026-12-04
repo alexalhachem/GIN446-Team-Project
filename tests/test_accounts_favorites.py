@@ -143,7 +143,8 @@ class AccountsFavoritesTests(unittest.TestCase):
         response = self.post("/logout")
         self.assertEqual(response.location, "/")
         with self.client.session_transaction() as session:
-            self.assertEqual(dict(session), {})
+            self.assertEqual(dict(session), {
+                "_flashes": [("message", "You have been logged out.")]})
         self.assertEqual(self.client.get("/favorites").location, "/login")
 
     def test_csrf_all_post_routes(self):

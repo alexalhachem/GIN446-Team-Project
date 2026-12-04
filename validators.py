@@ -1,4 +1,6 @@
+
 """Server-side validation for sign-up and log-in."""
+
 import re
 from api_client import SPOTS
 
@@ -16,13 +18,16 @@ def valid_email(email):
 
 def validate_signup(form):
     errors = {}
+
     email = form.get("email", "").strip().lower()
     password = form.get("password", "")
     confirm = form.get("confirm", "")
+
     if email == "":
         errors["email"] = "Email is required."
     elif not valid_email(email):
         errors["email"] = "Enter a valid email address."
+
     if password == "":
         errors["password"] = "Password is required."
     elif len(password) < 6:
@@ -31,26 +36,33 @@ def validate_signup(form):
         errors["confirm"] = "Password confirmation is required."
     elif confirm != password:
         errors["confirm"] = "Passwords do not match."
+
     return errors, email
 
 
 def validate_login(form):
     errors = {}
+
     email = form.get("email", "").strip().lower()
     password = form.get("password", "")
+
     if email == "":
         errors["email"] = "Email is required."
     elif not valid_email(email):
         errors["email"] = "Enter a valid email address."
     if password == "":
         errors["password"] = "Password is required."
+
     return errors, email
 
 
 def validate_spot(spot_key):
     """Check that the spot key from the URL is one of our spots."""
+
     errors = {}
     spot_key = spot_key.strip().lower()
+
     if spot_key not in SPOTS:
         errors["spot"] = "Unknown spot."
+
     return errors, spot_key

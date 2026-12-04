@@ -94,6 +94,7 @@ def signup():
                 else:
                     session.clear()
                     session["user_id"] = user.id
+                    flash("Your account was created successfully!")
                     return redirect(url_for("home"))
     return render_template("signup.html", errors=errors, data=data)
 
@@ -109,6 +110,7 @@ def login():
             if user and check_password_hash(user.password_hash, request.form["password"]):
                 session.clear()
                 session["user_id"] = user.id
+                flash("You are now logged in!")
                 return redirect(url_for("home"))
             errors["password"] = "Invalid email or password."
     return render_template("login.html", errors=errors, data=data)
@@ -117,9 +119,11 @@ def login():
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    # Remove all information stored in the current session.
     session.clear()
-    return redirect(url_for("home"))
 
+    flash("You have been logged out.")
+    return redirect(url_for("home"))
 
 # ---------- favorites (login required) -----------------------------
 @app.route("/favorites")
