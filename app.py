@@ -1,9 +1,10 @@
 """
-<YOUR PROJECT NAME> -- a Flask web app (team project starter).
+Surf Window -- a Flask web app (GIN446 team project).
 
-Content comes from an external API (see api_client.py). The only data stored
-is user accounts and their favorites (see models.py). Authentication is
-email + password with Flask sessions.
+Surf forecasts for Lebanese coastal spots. Content comes from the Open-Meteo
+API (see api_client.py). The only data stored is user accounts and their
+favorite spots (see models.py). Authentication is email + password with
+Flask sessions.
 
 Run locally:   flask run --debug    ->   http://127.0.0.1:5000
 """
@@ -16,7 +17,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from models import db, User, Favorite
 import api_client
-from validators import validate_signup, validate_login
+from validators import validate_signup, validate_login, validate_spot
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
@@ -43,13 +44,13 @@ with app.app_context():
 
 @app.context_processor
 def inject_globals():
-    """Make the logged-in user (and their favorite ids) available in templates."""
+    """Make the logged-in user (and their favorite spot keys) available in templates."""
     user = None
     favorite_ids = set()
     if "user_id" in session:
         user = User.query.get(session["user_id"])
         if user:
-            favorite_ids = {f.item_id for f in user.favorites}
+            favorite_ids = {f.spot_key for f in user.favorites}
     return {"current_user": user, "favorite_ids": favorite_ids}
 
 
@@ -63,30 +64,21 @@ def login_required(view):
     return wrapped
 
 
-# ---------- content (from your API) --------------------------------
+# ---------- content (from Open-Meteo) ------------------------------
 @app.route("/")
 def home():
-    return render_template("home.html")
+    """Home page: pick a spot."""
+    return render_template("home.html", spots=api_client.SPOTS)
 
 
-@app.route("/search")
-def search():
-    query = request.args.get("q", "").strip()
-    items, error = [], None
-    if query:
-        try:
-            items = api_client.search(query)
-        except Exception:
-            error = "Sorry, we couldn't load results right now. Please try again."
-    return render_template("results.html", items=items, query=query, error=error)
-
-
-@app.route("/item/<item_id>")
-def item(item_id):
-    data = api_client.get_item(item_id)
-    if not data:
+@app.route("/forecast/<spot_key>")
+def forecast(spot_key):
+    """Surf forecast page for one spot."""
+    errors, spot_key = validate_spot(spot_key)
+    if errors:
         abort(404)
-    return render_template("detail.html", item=data)
+    result = api_client.get_spot_forecast(spot_key)
+    return render_template("forecast.html", result=result, spot_key=spot_key)
 
 
 # ===================================================================
@@ -139,17 +131,16 @@ def favorites():
 @app.route("/favorites/add", methods=["POST"])
 @login_required
 def favorites_add():
-    item_id = request.form.get("item_id", "").strip()
-    if item_id:
+    spot_key = request.form.get("spot_key", "").strip()
+    if spot_key:
         exists = Favorite.query.filter_by(
-            user_id=session["user_id"], item_id=item_id).first()
+            user_id=session["user_id"], spot_key=spot_key).first()
         if exists:
             flash("Already in your favorites.")
         else:
             db.session.add(Favorite(
-                user_id=session["user_id"], item_id=item_id,
-                item_title=request.form.get("item_title", ""),
-                item_image=request.form.get("item_image", "")))
+                user_id=session["user_id"], spot_key=spot_key,
+                spot_name=request.form.get("spot_name", "")))
             db.session.commit()
             flash("Saved to favorites.")
     return redirect(request.form.get("next") or url_for("favorites"))
@@ -158,9 +149,9 @@ def favorites_add():
 @app.route("/favorites/remove", methods=["POST"])
 @login_required
 def favorites_remove():
-    item_id = request.form.get("item_id", "").strip()
+    spot_key = request.form.get("spot_key", "").strip()
     fav = Favorite.query.filter_by(
-        user_id=session["user_id"], item_id=item_id).first()
+        user_id=session["user_id"], spot_key=spot_key).first()
     if fav:
         db.session.delete(fav)
         db.session.commit()

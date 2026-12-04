@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}My Project{% endblock %}</title>
+  <title>{% block title %}Surf Window{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="nav">
-    <a class="brand" href="{{ url_for('home') }}">My Project</a>
+    <a class="brand" href="{{ url_for('home') }}">Surf Window</a>
     <nav aria-label="Main">
       <a href="{{ url_for('home') }}">Home</a>
       {% if current_user %}
@@ -28,7 +28,7 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer class="footer"><p>&copy; My Project</p></footer>
+  <footer class="footer"><p>&copy; Surf Window. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p></footer>
   <script>
     // Loading state: disable the submit button and show a spinner while the request runs.
     document.querySelectorAll("form").forEach(function (f) {
