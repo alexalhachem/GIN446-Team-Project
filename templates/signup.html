@@ -3,6 +3,7 @@
 {% block content %}'
 <h1>Create an account</h1>'
 <form method="post" action="{{ url_for('signup') }}" novalidate class="auth">'
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label for="email">Email</label>'
   <input id="email" type="email" name="email" value="{{ data.get('email','') }}"{% if errors.get('email') %} aria-invalid="true" aria-describedby="email-error"{% endif %}>'
   {% if errors.get('email') %}<span class="error" id="email-error" role="alert">Error: {{ errors['email'] }}</span>{% endif %}

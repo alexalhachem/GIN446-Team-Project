@@ -10,6 +10,7 @@
           <span>{{ f.spot_name }}</span>
         </a>
         <form method="post" action="{{ url_for('favorites_remove') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="spot_key" value="{{ f.spot_key }}">
           <input type="hidden" name="next" value="{{ url_for('favorites') }}">
           <button class="btn remove" aria-label="Remove {{ f.spot_name }} from favorites">Remove</button>

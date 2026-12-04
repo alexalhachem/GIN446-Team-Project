@@ -9,18 +9,23 @@ Flask sessions.
 Run locally:   flask run --debug    ->   http://127.0.0.1:5000
 """
 import os
-from functools import wraps
+import secrets
 
 from flask import (Flask, render_template, request, redirect, url_for,
                    session, flash, abort)
 from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
+
+from account_security import current_user, favorite_redirect, init_security, login_required
 
 from models import db, User, Favorite
 import api_client
 from validators import validate_signup, validate_login, validate_spot
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-change-me")
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+init_security(app)
 
 
 def database_uri():
@@ -45,23 +50,9 @@ with app.app_context():
 @app.context_processor
 def inject_globals():
     """Make the logged-in user (and their favorite spot keys) available in templates."""
-    user = None
-    favorite_ids = set()
-    if "user_id" in session:
-        user = User.query.get(session["user_id"])
-        if user:
-            favorite_ids = {f.spot_key for f in user.favorites}
+    user = current_user()
+    favorite_ids = {f.spot_key for f in user.favorites} if user else set()
     return {"current_user": user, "favorite_ids": favorite_ids}
-
-
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if "user_id" not in session:
-            flash("Please log in first.")
-            return redirect(url_for("login"))
-        return view(*args, **kwargs)
-    return wrapped
 
 
 # ---------- content (from Open-Meteo) ------------------------------
@@ -81,42 +72,52 @@ def forecast(spot_key):
     return render_template("forecast.html", result=result, spot_key=spot_key)
 
 
-# ===================================================================
-# AUTHENTICATION  --  YOU BUILD THIS (sign-up, log-in, log-out, sessions)
-# ===================================================================
-# This is YOUR work. The routes below are stubs. Implement them using what
-# you learned in the "Sessions & Login" slides. Tools already imported for
-# you at the top: generate_password_hash, check_password_hash, session,
-# and the validators validate_signup / validate_login.
-#
-# What each route should do:
-#   signup (POST): validate the form; reject an email that already exists;
-#                  hash the password; create the User; store session["user_id"];
-#                  redirect home.
-#   login  (POST): validate; find the user by email; check_password_hash;
-#                  on success store session["user_id"]; else show an error.
-#   logout        : session.clear(); redirect home.
-# A worked version of favorites below shows how session["user_id"] is used.
-
+# ---------- authentication -----------------------------------------
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
+    errors, data = {}, {}
     if request.method == "POST":
-        # TODO: implement sign-up (see the Sessions & Login slides).
-        pass
-    return render_template("signup.html", errors={}, data={})
+        errors, email = validate_signup(request.form)
+        data = {"email": email}
+        if not errors:
+            if User.query.filter(func.lower(User.email) == email).first():
+                errors["email"] = "An account with this email already exists."
+            else:
+                user = User(email=email, password_hash=generate_password_hash(
+                    request.form["password"], method="scrypt"))
+                db.session.add(user)
+                try:
+                    db.session.commit()
+                except IntegrityError:
+                    db.session.rollback()
+                    errors["email"] = "An account with this email already exists."
+                else:
+                    session.clear()
+                    session["user_id"] = user.id
+                    return redirect(url_for("home"))
+    return render_template("signup.html", errors=errors, data=data)
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    errors, data = {}, {}
     if request.method == "POST":
-        # TODO: implement log-in (see the Sessions & Login slides).
-        pass
-    return render_template("login.html", errors={}, data={})
+        errors, email = validate_login(request.form)
+        data = {"email": email}
+        if not errors:
+            user = User.query.filter(func.lower(User.email) == email).first()
+            if user and check_password_hash(user.password_hash, request.form["password"]):
+                session.clear()
+                session["user_id"] = user.id
+                return redirect(url_for("home"))
+            errors["password"] = "Invalid email or password."
+    return render_template("login.html", errors=errors, data=data)
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
+@login_required
 def logout():
-    # TODO: end the session (hint: session.clear()), then redirect home.
+    session.clear()
     return redirect(url_for("home"))
 
 
@@ -131,32 +132,40 @@ def favorites():
 @app.route("/favorites/add", methods=["POST"])
 @login_required
 def favorites_add():
-    spot_key = request.form.get("spot_key", "").strip()
-    if spot_key:
-        exists = Favorite.query.filter_by(
-            user_id=session["user_id"], spot_key=spot_key).first()
-        if exists:
+    errors, spot_key = validate_spot(request.form.get("spot_key", ""))
+    if errors:
+        abort(400, description="Unknown spot.")
+    exists = Favorite.query.filter_by(
+        user_id=session["user_id"], spot_key=spot_key).first()
+    if exists:
+        flash("Already in your favorites.")
+    else:
+        db.session.add(Favorite(
+            user_id=session["user_id"], spot_key=spot_key,
+            spot_name=api_client.SPOTS[spot_key]["name"]))
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
             flash("Already in your favorites.")
         else:
-            db.session.add(Favorite(
-                user_id=session["user_id"], spot_key=spot_key,
-                spot_name=request.form.get("spot_name", "")))
-            db.session.commit()
             flash("Saved to favorites.")
-    return redirect(request.form.get("next") or url_for("favorites"))
+    return favorite_redirect()
 
 
 @app.route("/favorites/remove", methods=["POST"])
 @login_required
 def favorites_remove():
-    spot_key = request.form.get("spot_key", "").strip()
+    errors, spot_key = validate_spot(request.form.get("spot_key", ""))
+    if errors:
+        abort(400, description="Unknown spot.")
     fav = Favorite.query.filter_by(
         user_id=session["user_id"], spot_key=spot_key).first()
     if fav:
         db.session.delete(fav)
         db.session.commit()
         flash("Removed from favorites.")
-    return redirect(request.form.get("next") or url_for("favorites"))
+    return favorite_redirect()
 
 
 if __name__ == "__main__":

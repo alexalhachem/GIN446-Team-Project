@@ -10,12 +10,14 @@
   {% if current_user %}
     {% if spot_key in favorite_ids %}
       <form method="post" action="{{ url_for('favorites_remove') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="spot_key" value="{{ spot_key }}">
         <input type="hidden" name="next" value="{{ request.path }}">
         <button class="btn remove">Remove from favorites</button>
       </form>
     {% else %}
       <form method="post" action="{{ url_for('favorites_add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="spot_key" value="{{ spot_key }}">
         <input type="hidden" name="spot_name" value="{{ result.spot }}">
         <input type="hidden" name="next" value="{{ request.path }}">
