@@ -98,27 +98,82 @@ def forecast(spot_key):
 #   logout        : session.clear(); redirect home.
 # A worked version of favorites below shows how session["user_id"] is used.
 
+
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if request.method == "POST":
-        # TODO: implement sign-up (see the Sessions & Login slides).
-        pass
+        errors, email = validate_signup(request.form)
+        data = {"email": email}
+
+        # Check whether the email is already registered.
+        if not errors and User.query.filter_by(email=email).first():
+            errors["email"] = "An account with this email already exists."
+
+        if errors:
+            return render_template(
+                "signup.html", errors=errors, data=data
+            )
+
+        # Hash the password before storing it.
+        password_hash = generate_password_hash(
+            request.form.get("password")
+        )
+
+        # Create and save the new user.
+        user = User(email=email, password_hash=password_hash)
+        db.session.add(user)
+        db.session.commit()
+
+        # Log in the newly registered user.
+        session.clear()
+        session["user_id"] = user.id
+
+        flash("Your account was created successfully!")
+        return redirect(url_for("home"))
+
     return render_template("signup.html", errors={}, data={})
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        # TODO: implement log-in (see the Sessions & Login slides).
-        pass
+        errors, email = validate_login(request.form)
+        data = {"email": email}
+
+        if errors:
+            return render_template(
+                "login.html", errors=errors, data=data
+            )
+
+        # Find the user using their email.
+        user = User.query.filter_by(email=email).first()
+
+        # Verify the submitted password.
+        if user is None or not check_password_hash(
+            user.password_hash, request.form.get("password")
+        ):
+            errors["password"] = "Invalid email or password."
+            return render_template(
+                "login.html", errors=errors, data=data
+            )
+
+        # Start a new authenticated session.
+        session.clear()
+        session["user_id"] = user.id
+
+        flash("You are now logged in!")
+        return redirect(url_for("home"))
+
     return render_template("login.html", errors={}, data={})
 
 
 @app.route("/logout")
 def logout():
-    # TODO: end the session (hint: session.clear()), then redirect home.
-    return redirect(url_for("home"))
+    # Remove all information stored in the current session.
+    session.clear()
 
+    flash("You have been logged out.")
+    return redirect(url_for("home"))
 
 # ---------- favorites (login required) -----------------------------
 @app.route("/favorites")
