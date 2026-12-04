@@ -1,11 +1,65 @@
+
 {% extends "base.html" %}
-{% block title %}Surf Window{% endblock %}
+{% block title %}Surf Window | Discover Surf Conditions{% endblock %}
+
 {% block content %}
-<h1>Surf Window</h1>
-<p>Pick a spot to see how good the surf is over the next 4 days.</p>
-<div class="cards">
-  {% for key, spot in spots.items() %}
-    <a class="card" href="{{ url_for('forecast', spot_key=key) }}"><span>{{ spot.name }}</span></a>
-  {% endfor %}
-</div>
+
+<section class="home-hero">
+  <p class="hero-label">YOUR COASTAL SURF GUIDE</p>
+
+  <h1>Find your perfect surf window.</h1>
+
+  <p class="hero-description">
+    Explore coastal conditions, compare surf spots,
+    and discover the best hours to catch a wave.
+  </p>
+
+  <a href="#surf-spots" class="hero-button">
+    Explore surf spots
+  </a>
+</section>
+
+<section class="spots-section" id="surf-spots">
+  <div class="section-heading">
+    <p class="section-label">EXPLORE THE COAST</p>
+    <h2>Choose your surf spot</h2>
+    <p>Select a location to discover its upcoming surf forecast.</p>
+  </div>
+
+  <div class="cards">
+    {% for key, spot in spots.items() %}
+      <a class="card spot-card"
+         href="{{ url_for('forecast', spot_key=key) }}">
+        <span>{{ spot.name }}</span>
+        <span class="spot-link">View forecast &rarr;</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="how-section">
+  <p class="section-label">GET STARTED</p>
+  <h2>How Surf Window works</h2>
+
+  <div class="steps-grid">
+    <article class="step-card">
+      <span class="step-number">01</span>
+      <h3>Choose a spot</h3>
+      <p>Select a coastal location and explore its surf conditions.</p>
+    </article>
+
+    <article class="step-card">
+      <span class="step-number">02</span>
+      <h3>Check conditions</h3>
+      <p>Explore hourly wave, swell, and wind information.</p>
+    </article>
+
+    <article class="step-card">
+      <span class="step-number">03</span>
+      <h3>Find your window</h3>
+      <p>Discover the hours that match your surfing preferences.</p>
+    </article>
+  </div>
+</section>
+
 {% endblock %}

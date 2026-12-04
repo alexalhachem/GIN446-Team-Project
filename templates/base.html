@@ -32,6 +32,7 @@
     {% block content %}{% endblock %}
   </main>
   <footer class="footer"><p>&copy; Surf Window. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.</p></footer>
+    {% block scripts %}{% endblock %}
   <script>
     // Loading state: disable the submit button and show a spinner while the request runs.
     document.querySelectorAll("form").forEach(function (f) {
