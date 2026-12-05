@@ -13,7 +13,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 FORECAST_DAYS = 4
 TIMEZONE = "Asia/Beirut"
-TIMEOUT = 8
+TIMEOUT = 15
 
 
 def get_marine(lat, long):
@@ -271,7 +271,6 @@ def rows_for_day(rows, day): # filters 24x4 rows to get 24 rows for the same day
 
 
 def wave_range(day_rows):
-    """Smallest and biggest wave height during the daylight hours."""
     heights = []
     for row in day_rows:
         hour = int(row["time"][11:13])
@@ -305,7 +304,6 @@ def get_forecast(lat, long):
             "date": day,
             "rating": rate_day(day_rows),
             "window": best_window(day_rows),
-            "waves": wave_range(day_rows),
             "hours": day_rows,
         })
     return forecast
@@ -331,9 +329,23 @@ def get_spot_forecast(spot_key):
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
 
-    try:
-        days = get_forecast(spot["lat"], spot["long"])
-    except (requests.exceptions.RequestException, KeyError):
+    # Try twice: a single slow or failed call should not break the page
+    days = None
+    for attempt in range(2):
+        try:
+            days = get_forecast(spot["lat"], spot["long"])
+            break
+        except (requests.exceptions.RequestException, KeyError) as e:
+            print("Forecast error (try", attempt + 1, "):", repr(e), flush=True)
+            if attempt == 0:
+                time.sleep(1)
+
+    if days is None:
+        # Both tries failed: show the last saved forecast if we have one
+        if saved is not None:
+            old = dict(saved["result"])
+            old["stale"] = True
+            return old
         return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
 
     result = {"ok": True, "spot": spot["name"], "days": days}
