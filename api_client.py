@@ -317,16 +317,15 @@ SPOTS = {
     "tyre": {"name": "Tyre", "lat": 33.27, "long": 35.19},
 }
 
-CACHE_SECONDS = 3600     # reuse a forecast for 1 hour
-_cache = {}             # spot_key -> {"time": when saved, "result": forecast}
+CACHE_SECONDS = 600 # reuse a forecast for 10 minutes
+_cache = {}
 
 
 def get_spot_forecast(spot_key):
     spot = SPOTS.get(spot_key)
     if spot is None:
         return {"ok": False, "error": "Unknown spot."}
-
-    # Use the saved forecast if it is still fresh
+    
     saved = _cache.get(spot_key)
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
@@ -337,5 +336,5 @@ def get_spot_forecast(spot_key):
         return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
 
     result = {"ok": True, "spot": spot["name"], "days": days}
-    _cache[spot_key] = {"time": time.time(), "result": result}
+    _cache[spot_key] = {"time": time.time(), "result": result} # we wrap the result and add time to track expiry
     return result
