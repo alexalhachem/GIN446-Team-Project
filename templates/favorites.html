@@ -1,27 +1,67 @@
+
 {% extends "base.html" %}
-{% block title %}My Favorites{% endblock %}
+
+{% block title %}My Favorites | Surf Window{% endblock %}
+
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
 {% endblock %}
+
 {% block content %}
-<h1>My Favorites</h1>
-{% if favorites %}
-  <div class="cards">
-    {% for f in favorites %}
-      <div class="card">
-        <a href="{{ url_for('forecast', spot_key=f.spot_key) }}">
-          <span>{{ f.spot_name }}</span>
-        </a>
-        <form method="post" action="{{ url_for('favorites_remove') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="spot_key" value="{{ f.spot_key }}">
-          <input type="hidden" name="next" value="{{ url_for('favorites') }}">
-          <button class="btn remove" aria-label="Remove {{ f.spot_name }} from favorites">Remove</button>
-        </form>
-      </div>
-    {% endfor %}
-  </div>
-{% else %}
-  <p class="empty">No favorites yet. Pick a spot and save it!</p>
-{% endif %}
+<section class="favorites-page">
+
+    <div class="favorites-header">
+        <p class="favorites-label">YOUR PERSONAL SURF LIST</p>
+        <h1>My Favorite Spots</h1>
+        <p class="favorites-description">
+            Keep your favorite coastal spots close and check their surf conditions whenever you like.
+        </p>
+    </div>
+
+    {% if favorites %}
+        <div class="favorite-grid">
+            {% for f in favorites %}
+                <article class="favorite-card">
+
+                    <div class="favorite-card-info">
+                        <span class="favorite-icon" aria-hidden="true">🌊</span>
+                        <h2>{{ f.spot_name }}</h2>
+                        <p>One of your saved surf destinations</p>
+                    </div>
+
+                    <div class="favorite-card-actions">
+                        <a class="favorite-view"
+                           href="{{ url_for('forecast', spot_key=f.spot_key) }}">
+                            View Forecast
+                        </a>
+
+                        <form method="post" action="{{ url_for('favorites_remove') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="spot_key" value="{{ f.spot_key }}">
+                            <input type="hidden" name="next" value="{{ url_for('favorites') }}">
+
+                            <button class="favorite-remove"
+                                    type="submit"
+                                    aria-label="Remove {{ f.spot_name }} from favorites">
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="favorites-empty">
+            <span aria-hidden="true">🌊</span>
+            <h2>Your surf list is waiting!</h2>
+            <p>You haven't saved any favorite spots yet.</p>
+            <a href="{{ url_for('home') }}" class="favorite-view">
+                Explore Surf Spots
+            </a>
+        </div>
+    {% endif %}
+
+</section>
 {% endblock %}

@@ -1,0 +1,449 @@
+
+/* =====================================
+   SURF WINDOW - FORECAST PAGE
+===================================== */
+
+.forecast-dashboard {
+    width: 100%;
+    max-width: 1200px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    box-sizing: border-box;
+    color: #173b50;
+}
+
+/* Forecast header */
+
+.forecast-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #e8f6f6, #d4eeee);
+    border: 1px solid #c4e3e5;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 35, 55, 0.12);
+}
+
+.forecast-eyebrow {
+    color: #087b83;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 0.6rem;
+}
+
+.forecast-header h1 {
+    color: #12384d;
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0 0 0.8rem;
+}
+
+.forecast-intro {
+    color: #496777;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Favorite buttons */
+
+.forecast-actions form {
+    margin: 0;
+}
+
+.forecast-actions .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.forecast-actions .save {
+    color: #ffffff;
+    background: #087b83;
+    border: 1px solid #087b83;
+}
+
+.forecast-actions .save:hover {
+    background: #06646c;
+    transform: translateY(-2px);
+}
+
+.forecast-actions .remove {
+    color: #a53b42;
+    background: #ffffff;
+    border: 1px solid #d99a9e;
+}
+
+.forecast-actions .remove:hover {
+    color: #ffffff;
+    background: #b94a50;
+}
+
+/* Daily forecast cards */
+
+.forecast-days {
+    display: grid;
+    gap: 2rem;
+}
+
+.forecast-day {
+    padding: 1.8rem;
+    background: rgba(239, 249, 250, 0.97);
+    border: 1px solid #d2e8e9;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0, 35, 55, 0.12);
+}
+
+.day-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.day-heading h2 {
+    color: #173b50;
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+/* Rating badges */
+
+.rating-badge {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.rating-good {
+    color: #17633d;
+    background: #d9f2e3;
+}
+
+.rating-fair {
+    color: #805817;
+    background: #fff0cb;
+}
+
+.rating-poor {
+    color: #963e43;
+    background: #f9dfe0;
+}
+
+/* Wave and best-window summary */
+
+.forecast-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.3rem;
+    background: #e5f3f4;
+    border: 1px solid #c9e4e6;
+    border-radius: 14px;
+}
+
+.summary-label {
+    color: #087b83;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.summary-card strong {
+    color: #173b50;
+    font-size: 1.35rem;
+}
+
+.summary-detail {
+    color: #496777;
+    font-size: 0.9rem;
+}
+
+/* Chart section */
+
+.chart-container {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #d8e8eb;
+    border-radius: 15px;
+}
+
+.chart-container h3 {
+    color: #173b50;
+    font-size: 1.2rem;
+    margin: 0 0 0.5rem;
+}
+
+.chart-description {
+    color: #607987;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+}
+
+.chart-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 260px;
+}
+
+/* Hourly details */
+
+.hourly-details {
+    overflow: hidden;
+    background: #eaf5f5;
+    border: 1px solid #cde4e6;
+    border-radius: 13px;
+}
+
+.hourly-details summary {
+    padding: 1rem 1.2rem;
+    color: #17465c;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.hourly-details summary:hover {
+    background: #dceeee;
+}
+
+.hourly-list {
+    padding: 0 1rem 1rem;
+}
+
+.hour-row {
+    display: grid;
+    grid-template-columns: 75px 90px repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    color: #385968;
+    border-top: 1px solid #d3e5e7;
+    font-size: 0.9rem;
+}
+
+.hour-time {
+    color: #173b50;
+}
+
+.hour-rating {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 750;
+}
+
+.wind-label {
+    color: #087b83;
+    font-weight: 650;
+}
+
+/* Back link */
+
+.back-link {
+    display: inline-block;
+    margin-top: 1.8rem;
+    color: #087b83;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #064f59;
+    text-decoration: underline;
+}
+
+/* Error message */
+
+.forecast-error {
+    max-width: 650px;
+    margin: 3rem auto;
+    padding: 2.5rem;
+    text-align: center;
+    background: #eff9fa;
+    border: 1px solid #d2e8e9;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0, 35, 55, 0.12);
+}
+
+.forecast-error h1 {
+    color: #173b50;
+}
+
+.forecast-error p {
+    color: #496777;
+    line-height: 1.6;
+}
+
+/* Responsive layout */
+
+@media (max-width: 760px) {
+    .forecast-dashboard {
+        padding: 1rem;
+        margin: 1.5rem auto;
+    }
+
+    .forecast-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.5rem;
+    }
+
+    .forecast-day {
+        padding: 1.2rem;
+    }
+
+    .hour-row {
+        grid-template-columns: 65px 80px 1fr;
+    }
+
+    .hour-row .wind-label {
+        grid-column: 3;
+    }
+}
+
+@media (max-width: 500px) {
+    .forecast-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .day-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .chart-container {
+        padding: 1rem;
+    }
+
+    .chart-canvas-wrapper {
+        min-height: 220px;
+    }
+
+    .hour-row {
+        grid-template-columns: 60px 1fr;
+        gap: 0.5rem;
+    }
+
+    .hour-row > span {
+        grid-column: 2;
+    }
+
+    .hour-row .hour-time {
+        grid-column: 1;
+        grid-row: span 2;
+    }
+}
+
+/* Keyboard accessibility */
+
+.forecast-dashboard a:focus-visible,
+.forecast-dashboard button:focus-visible,
+.hourly-details summary:focus-visible {
+    outline: 3px solid #087b83;
+    outline-offset: 4px;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .forecast-actions .btn {
+        transition: none;
+    }
+
+    .forecast-actions .btn:hover {
+        transform: none;
+    }
+}
+/* Improve contrast in forecast summary cards */
+.summary-card {
+    background: #e5f3f4;
+}
+
+.summary-card strong {
+    color: #12384d;
+}
+
+.summary-label {
+    color: #07545c;
+}
+
+.summary-detail {
+    color: #294f60;
+}
+
+/* =====================================
+   FORECAST PAGE - NAVIGATION BAR
+===================================== */
+
+body:has(.forecast-dashboard) header.nav {
+    background: linear-gradient(135deg, #12384d, #07545c);
+    border: 1px solid rgba(180, 225, 230, 0.25);
+    box-shadow: 0 6px 22px rgba(0, 25, 40, 0.25);
+}
+
+/* Logo */
+body:has(.forecast-dashboard) header.nav .brand {
+    color: #ffffff;
+}
+
+body:has(.forecast-dashboard) header.nav .brand:hover {
+    color: #a9e4df;
+}
+
+/* Navigation links */
+body:has(.forecast-dashboard) header.nav nav > a {
+    color: #e4f5f7;
+}
+
+body:has(.forecast-dashboard) header.nav nav > a:hover {
+    color: #ffffff;
+    background: rgba(130, 210, 210, 0.2);
+}
+
+/* Logged-in email */
+body:has(.forecast-dashboard) header.nav .who {
+    color: #d5e9ed;
+}
+
+/* Log out button */
+body:has(.forecast-dashboard) header.nav nav form button {
+    color: #ffffff;
+    background: #087b83;
+    border-color: #087b83;
+}
+
+body:has(.forecast-dashboard) header.nav nav form button:hover {
+    background: #0b9298;
+}
+
+/* Keyboard focus */
+body:has(.forecast-dashboard) header.nav a:focus-visible,
+body:has(.forecast-dashboard) header.nav button:focus-visible {
+    outline: 3px solid #a9e4df;
+    outline-offset: 4px;
+}

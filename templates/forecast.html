@@ -2,7 +2,9 @@
 {% extends "base.html" %}
 
 {% block title %}{{ result.spot if result.ok else "Surf Forecast" }} | Surf Window{% endblock %}
-
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='forecast.css') }}">
+{% endblock %}
 {% block content %}
 
 {% if not result.ok %}

@@ -408,3 +408,414 @@ body:has(.ocean-background) header.nav {
 .auth input:focus::placeholder {
     color: #9aabb4;
 }
+
+/* =====================================
+   FAVORITES PAGE DESIGN
+===================================== */
+
+.favorites-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 2.5rem auto;
+    padding: 1.5rem;
+}
+
+/* Page heading */
+.favorites-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 2.8rem;
+}
+
+.favorites-label {
+    display: inline-block;
+    color: #b8eee8;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 0.7rem;
+    text-shadow: 0 2px 5px rgba(0, 30, 45, 0.7);
+}
+
+.favorites-header h1 {
+    color: #ffffff;
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0 0 1rem;
+    text-shadow: 0 3px 10px rgba(0, 25, 40, 0.65);
+}
+
+.favorites-description {
+    color: #f0faff;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    text-shadow: 0 2px 6px rgba(0, 25, 40, 0.8);
+}
+
+/* Favorite cards layout */
+.favorite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+/* Individual card */
+.favorite-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.7rem;
+    min-height: 210px;
+    background: rgba(239, 249, 250, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0, 25, 45, 0.18);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.favorite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 30px rgba(0, 25, 45, 0.25);
+}
+
+/* Card information */
+.favorite-card-info {
+    text-align: center;
+}
+
+.favorite-icon {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 0.6rem;
+}
+
+.favorite-card-info h2 {
+    color: #173b50;
+    font-size: 1.45rem;
+    margin: 0 0 0.5rem;
+}
+
+.favorite-card-info p {
+    color: #496777;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* Card buttons */
+.favorite-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.favorite-card-actions form {
+    margin: 0;
+}
+
+.favorite-view,
+.favorite-remove {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 42px;
+    padding: 0.7rem 1.1rem;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.favorite-view {
+    color: #ffffff;
+    background: #087b83;
+    border: 1px solid #087b83;
+}
+
+.favorite-view:hover {
+    background: #06646c;
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.favorite-remove {
+    color: #a53b42;
+    background: #ffffff;
+    border: 1px solid #d99a9e;
+}
+
+.favorite-remove:hover {
+    color: #ffffff;
+    background: #b94a50;
+    border-color: #b94a50;
+    transform: translateY(-2px);
+}
+
+/* Empty favorites state */
+.favorites-empty {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: rgba(239, 249, 250, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 25, 45, 0.2);
+}
+
+.favorites-empty > span {
+    display: block;
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.favorites-empty h2 {
+    color: #173b50;
+    font-size: 1.6rem;
+}
+
+.favorites-empty p {
+    color: #496777;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+/* Keyboard accessibility */
+.favorite-view:focus-visible,
+.favorite-remove:focus-visible {
+    outline: 3px solid #173b50;
+    outline-offset: 4px;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .favorites-page {
+        padding: 1rem;
+        margin: 1.5rem auto;
+    }
+
+    .favorites-header {
+        margin-bottom: 2rem;
+    }
+
+    .favorite-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .favorite-card {
+        padding: 1.4rem;
+    }
+
+    .favorite-card-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .favorite-card-actions form,
+    .favorite-card-actions button,
+    .favorite-card-actions .favorite-view {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .favorite-card,
+    .favorite-view,
+    .favorite-remove {
+        transition: none;
+    }
+
+    .favorite-card:hover,
+    .favorite-view:hover,
+    .favorite-remove:hover {
+        transform: none;
+    }
+}
+/* Dark text for Favorites page heading */
+.favorites-label {
+    color: #17465c;
+    text-shadow: none;
+}
+
+.favorites-header h1 {
+    color: #12384d;
+    text-shadow: none;
+}
+
+.favorites-description {
+    color: #244f63;
+    text-shadow: none;
+}
+
+/* =====================================
+   SURF WINDOW - MAIN NAVIGATION DESIGN
+===================================== */
+
+header.nav {
+    position: relative;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    width: calc(100% - 3rem);
+    max-width: 1400px;
+    margin: 1rem auto;
+    padding: 0.9rem 1.5rem;
+    box-sizing: border-box;
+
+    background: rgba(239, 249, 250, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0, 35, 55, 0.13);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Brand */
+header.nav .brand {
+    color: #123f54;
+    font-size: 1.45rem;
+    font-weight: 850;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+header.nav .brand:hover {
+    color: #087b83;
+}
+
+/* Navigation links */
+header.nav nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+header.nav nav > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+    color: #244f63;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 9px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+header.nav nav > a:hover {
+    color: #087b83;
+    background: #dff3f1;
+}
+
+/* Signed-in user email */
+header.nav .who {
+    max-width: 220px;
+    overflow-wrap: anywhere;
+    color: #496777;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Logout form */
+header.nav nav form {
+    margin: 0;
+}
+
+header.nav nav form button {
+    padding: 0.65rem 1.1rem;
+    color: #ffffff;
+    background: #087b83;
+    border: 1px solid #087b83;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+header.nav nav form button:hover {
+    background: #06646c;
+    transform: translateY(-1px);
+}
+
+/* Signup link */
+header.nav nav > a:last-child {
+    color: #ffffff;
+    background: #087b83;
+}
+
+header.nav nav > a:last-child:hover {
+    color: #ffffff;
+    background: #06646c;
+}
+
+/* Keyboard accessibility */
+header.nav a:focus-visible,
+header.nav button:focus-visible {
+    outline: 3px solid #087b83;
+    outline-offset: 4px;
+}
+
+/* Tablet and mobile */
+@media (max-width: 760px) {
+    header.nav {
+        flex-direction: column;
+        gap: 0.8rem;
+        padding: 1rem;
+    }
+
+    header.nav nav {
+        justify-content: center;
+        width: 100%;
+        gap: 0.35rem;
+    }
+
+    header.nav nav > a {
+        padding: 0.6rem 0.75rem;
+    }
+
+    header.nav .who {
+        text-align: center;
+    }
+}
+
+@media (max-width: 420px) {
+    header.nav {
+        width: calc(100% - 1.5rem);
+        margin: 0.75rem auto;
+    }
+
+    header.nav nav {
+        gap: 0.25rem;
+    }
+
+    header.nav nav > a {
+        font-size: 0.85rem;
+        padding: 0.55rem;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    header.nav nav > a,
+    header.nav nav form button {
+        transition: none;
+    }
+
+    header.nav nav form button:hover {
+        transform: none;
+    }
+}

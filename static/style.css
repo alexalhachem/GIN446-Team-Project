@@ -1164,3 +1164,56 @@ body:has(.home-hero) .footer a {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
+/* Consistent navigation above all page backgrounds */
+body > header.nav {
+    position: relative;
+    z-index: 100;
+}
+
+/* Keep navigation readable on ocean video pages */
+body:has(.ocean-background) header.nav {
+    background: rgba(239, 249, 250, 0.96);
+}
+/* Dark navigation specifically for homepage */
+body:has(.home-hero) header.nav {
+    background: rgba(7, 48, 68, 0.94);
+    border: 1px solid rgba(145, 210, 220, 0.3);
+    box-shadow: 0 5px 20px rgba(0, 15, 30, 0.3);
+}
+
+/* Homepage logo */
+body:has(.home-hero) header.nav .brand {
+    color: #ffffff;
+}
+
+/* Homepage navigation links */
+body:has(.home-hero) header.nav nav > a {
+    color: #e4f5f7;
+}
+
+body:has(.home-hero) header.nav nav > a:hover {
+    color: #ffffff;
+    background: rgba(75, 174, 174, 0.3);
+}
+
+/* Homepage signup button */
+body:has(.home-hero) header.nav nav > a:last-child {
+    color: #ffffff;
+    background: #087b83;
+}
+
+body:has(.home-hero) header.nav nav > a:last-child:hover {
+    background: #0b9298;
+}
+
+/* Homepage logged-in email */
+body:has(.home-hero) header.nav .who {
+    color: #d5e9ed;
+}
+
+/* Homepage logout button */
+body:has(.home-hero) header.nav nav form button {
+    color: #ffffff;
+    background: #087b83;
+    border-color: #087b83;
+}
