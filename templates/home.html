@@ -3,6 +3,11 @@
 {% block title %}Surf Window | Discover Surf Conditions{% endblock %}
 
 {% block content %}
+<div class="ocean-background" aria-hidden="true">
+  <video autoplay muted loop playsinline>
+    <source src="{{ url_for('static', filename='ocean-wave.mp4') }}" type="video/mp4">
+  </video>
+</div>
 
 <section class="home-hero">
   <p class="hero-label">YOUR COASTAL SURF GUIDE</p>

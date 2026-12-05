@@ -11,13 +11,61 @@
     box-sizing: border-box;
 }
 
+
 body {
     margin: 0;
     font-family: system-ui, Segoe UI, Calibri, sans-serif;
     color: #1f2937;
-    background: #fff;
+    background: linear-gradient(180deg, #ffffff 0%, #f4fafb 100%);
     line-height: 1.5;
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
 }
+
+/* Animated ocean waves */
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    left: -50%;
+    bottom: -105px;
+    width: 200%;
+    height: 190px;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 43% 57% 0 0 / 35% 45% 0 0;
+}
+
+body::before {
+    background: rgba(46, 116, 181, 0.12);
+    animation: ocean-wave 13s ease-in-out infinite alternate;
+}
+
+body::after {
+    bottom: -125px;
+    background: rgba(23, 107, 104, 0.10);
+    border-radius: 55% 45% 0 0 / 45% 35% 0 0;
+    animation: ocean-wave 17s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes ocean-wave {
+    from {
+        transform: translateX(-3%) rotate(-2deg);
+    }
+    to {
+        transform: translateX(3%) rotate(2deg);
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none;
+    }
+}
+
 
 .nav {
     display: flex;
@@ -398,7 +446,7 @@ button.loading::after {
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 2px;
-    color: #36b9b3;
+    color: #176b68;;
     margin-bottom: 1rem;
 }
 
@@ -472,7 +520,7 @@ button.loading::after {
 }
 
 .spot-card .spot-link {
-    color: #168b91;
+    color: #0f6870;
     font-size: 0.9rem;
     font-weight: 600;
     padding: 0;
@@ -593,7 +641,7 @@ button.loading::after {
 }
 
 .forecast-eyebrow {
-    color: #168b91;
+   color: #176b68;
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 2px;
@@ -700,7 +748,7 @@ button.loading::after {
 }
 
 .summary-label {
-    color: #64748b;
+    color: #475569;
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 1px;
@@ -712,7 +760,7 @@ button.loading::after {
 }
 
 .summary-detail {
-    color: #168b91;
+    color: #0f6870;
     font-size: 0.85rem;
     font-weight: 600;
 }
@@ -849,4 +897,270 @@ button.loading::after {
     .summary-card strong {
         font-size: 1.1rem;
     }
+}
+
+/* =========================================
+   HOMEPAGE OCEAN VIDEO BACKGROUND
+========================================= */
+
+body:has(.home-hero) {
+    background: #063b55;
+}
+
+/* Video background */
+body:has(.home-hero) .ocean-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: #063b55;
+}
+
+body:has(.home-hero) .ocean-background video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Dark overlay for readable homepage content */
+body:has(.home-hero) .ocean-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 32, 52, 0.58);
+}
+
+/* Keep navigation above the video */
+body:has(.home-hero) header.nav {
+    position: relative;
+    z-index: 20;
+}
+
+/* Homepage text */
+.home-hero h1,
+.home-hero h2,
+.section-heading h2,
+.how-section h2 {
+    color: #ffffff;
+    text-shadow: 0 3px 12px rgba(0, 20, 35, 0.8);
+}
+
+.home-hero p,
+.section-heading p,
+.how-section p {
+    color: #f0faff;
+}
+
+/* Keep cards readable */
+body:has(.home-hero) .spot-card,
+body:has(.home-hero) .step-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(8px);
+}
+
+/* Homepage reduced-motion support */
+@media (prefers-reduced-motion: reduce) {
+    body:has(.home-hero) .ocean-background video {
+        display: none;
+    }
+}
+
+/* =========================================
+   HOMEPAGE - COASTAL COLOR PALETTE
+========================================= */
+
+/* Section labels */
+.home-hero .hero-label,
+.section-heading .section-label,
+.how-section .section-label {
+    color: #9ce8df;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+/* Main section headings */
+.section-heading h2,
+.how-section h2 {
+    color: #ffffff;
+    text-shadow: 0 2px 8px rgba(0, 25, 40, 0.65);
+}
+
+/* Supporting descriptions */
+.section-heading > p:not(.section-label),
+.how-section > p:not(.section-label),
+.step-card p {
+    color: #e0edf2;
+}
+
+/* Surf spot cards */
+body:has(.home-hero) .spot-card {
+    background: rgba(239, 249, 250, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    color: #173b50;
+}
+
+body:has(.home-hero) .spot-card > span:first-child {
+    color: #173b50;
+    font-weight: 750;
+}
+
+body:has(.home-hero) .spot-card .spot-link {
+    color: #087b83;
+    font-weight: 700;
+}
+
+body:has(.home-hero) .spot-card:hover {
+    background: #ffffff;
+    border-color: #8bd8d0;
+}
+
+/* How it works cards */
+body:has(.home-hero) .step-card {
+    background: rgba(239, 249, 250, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+body:has(.home-hero) .step-card h3 {
+    color: #173b50;
+}
+
+body:has(.home-hero) .step-card p {
+    color: #425e6c;
+}
+
+/* Step numbers */
+body:has(.home-hero) .step-number {
+    color: #087b83;
+    font-weight: 800;
+}
+
+/* Footer */
+body:has(.home-hero) .footer {
+    color: #e0edf2;
+}
+
+body:has(.home-hero) .footer a {
+    color: #9ce8df;
+}
+
+body:has(.home-hero) .footer a:hover {
+    color: #ffffff;
+}
+
+/* =========================================
+   HOMEPAGE SECTION HEADING AND FOOTER FIX
+========================================= */
+
+/* GET STARTED label */
+body:has(.home-hero) .how-section > .section-label {
+    color: #8ee5dc;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-shadow: 0 2px 8px rgba(0, 25, 40, 0.85);
+}
+
+/* How Surf Window works heading */
+body:has(.home-hero) .how-section > h2 {
+    color: #ffffff;
+    font-size: clamp(1.8rem, 4vw, 2.3rem);
+    font-weight: 800;
+    text-shadow: 0 3px 12px rgba(0, 20, 35, 0.9);
+}
+
+/* Footer text */
+body:has(.home-hero) .footer {
+    color: #ffffff;
+    font-weight: 600;
+    text-shadow: 0 2px 6px rgba(0, 20, 35, 0.9);
+}
+
+/* Open-Meteo footer link */
+body:has(.home-hero) .footer a {
+    color: #8ee5dc;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+body:has(.home-hero) .footer a:hover {
+    color: #ffffff;
+}
+/* Darker homepage section label and footer */
+body:has(.home-hero) .how-section > .section-label {
+    color: #45c5b8;
+    text-shadow: 0 2px 5px rgba(0, 20, 35, 0.9);
+}
+
+body:has(.home-hero) .how-section > h2 {
+    color: #b9e4e8;
+    text-shadow: 0 3px 10px rgba(0, 20, 35, 0.95);
+}
+
+body:has(.home-hero) .footer {
+    color: #b9d2df;
+    text-shadow: 0 2px 6px rgba(0, 20, 35, 0.95);
+}
+
+body:has(.home-hero) .footer a {
+    color: #55c8bd;
+}
+
+body:has(.home-hero) .footer a:hover {
+    color: #b9e4e8;
+}
+/* Darker homepage section label and footer */
+body:has(.home-hero) .how-section > .section-label {
+    color: #45c5b8;
+    text-shadow: 0 2px 5px rgba(0, 20, 35, 0.9);
+}
+
+body:has(.home-hero) .how-section > h2 {
+    color: #b9e4e8;
+    text-shadow: 0 3px 10px rgba(0, 20, 35, 0.95);
+}
+
+body:has(.home-hero) .footer {
+    color: #b9d2df;
+    text-shadow: 0 2px 6px rgba(0, 20, 35, 0.95);
+}
+
+body:has(.home-hero) .footer a {
+    color: #55c8bd;
+}
+
+body:has(.home-hero) .footer a:hover {
+    color: #b9e4e8;
+}
+/* Improve contrast over the ocean video */
+
+body:has(.home-hero) .how-section > .section-label {
+    display: inline-block;
+    padding: 6px 12px;
+    color: #ffffff;
+    background: rgba(0, 65, 85, 0.85);
+    border-radius: 6px;
+}
+
+body:has(.home-hero) .how-section > h2 {
+    display: table;
+    padding: 8px 14px;
+    color: #ffffff;
+    background: rgba(0, 65, 85, 0.85);
+    border-radius: 8px;
+}
+
+body:has(.home-hero) .footer {
+    padding: 10px;
+    color: #ffffff;
+    background: rgba(0, 55, 75, 0.9);
+    border-radius: 8px;
+}
+
+body:has(.home-hero) .footer a {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }

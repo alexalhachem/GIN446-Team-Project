@@ -1,0 +1,410 @@
+
+/* =========================================
+   ACCOUNT PAGES - LOGIN, SIGNUP, FAVORITES
+========================================= */
+
+/* Login and signup forms */
+.container > form.auth {
+    max-width: 440px;
+    width: 100%;
+    padding: 1.8rem;
+    margin: 1.5rem 0;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(31, 56, 100, 0.08);
+    gap: 0.45rem;
+}
+
+.auth label {
+    color: #1f3864;
+    font-weight: 650;
+    margin-top: 0.8rem;
+}
+
+.auth input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f9fbfd;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth input:focus {
+    outline: 3px solid rgba(46, 116, 181, 0.2);
+    border-color: #2e74b5;
+}
+
+.auth button {
+    min-height: 44px;
+    margin-top: 1.2rem;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+.container > form.auth + p {
+    margin-top: 1rem;
+}
+
+.container > form.auth + p a {
+    color: #176b68;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.container > form.auth + p a:hover {
+    text-decoration: underline;
+}
+
+/* Favorites page */
+.cards .card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 90px;
+    padding: 0.6rem 0.8rem;
+    background: #ffffff;
+    border: 1px solid #dbe3ee;
+    border-radius: 13px;
+    box-shadow: 0 5px 16px rgba(31, 56, 100, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cards .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(31, 56, 100, 0.11);
+}
+
+.cards .card > a {
+    flex: 1;
+    min-width: 0;
+    color: #1f3864;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cards .card > a:hover {
+    color: #176b68;
+}
+
+.cards .card span {
+    display: block;
+    padding: 0.6rem;
+}
+
+.cards .card form {
+    flex-shrink: 0;
+    padding: 0;
+}
+
+.cards .card .remove {
+    min-height: 40px;
+    border-radius: 8px;
+}
+
+.empty {
+    margin-top: 1.5rem;
+    padding: 1.6rem;
+    background: #f0f7f8;
+    border: 1px dashed #a9c8cc;
+    border-radius: 14px;
+    color: #1f3864;
+}
+
+/* Smaller screens */
+@media (max-width: 480px) {
+    .container > form.auth {
+        padding: 1.2rem;
+    }
+
+    .cards .card {
+        gap: 0.5rem;
+        padding: 0.5rem;
+    }
+
+    .cards .card > a {
+        font-size: 0.95rem;
+    }
+
+    .cards .card .remove {
+        padding: 0.55rem 0.7rem;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .cards .card,
+    .auth input {
+        transition: none;
+    }
+
+    .cards .card:hover {
+        transform: none;
+    }
+}
+
+/* =========================================
+   ENHANCED ACCOUNT PAGE DESIGN
+========================================= */
+
+/* Center the complete login/signup content */
+.container:has(> form.auth) {
+    min-height: calc(100vh - 145px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+
+.container:has(> form.auth) h1 {
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    margin-bottom: 1.2rem;
+}
+
+/* Premium account panel */
+.container > form.auth {
+    max-width: 460px;
+    padding: 2.2rem;
+    margin: 0 auto;
+    gap: 0.65rem;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 22px;
+    box-shadow: 0 18px 45px rgba(20, 55, 85, 0.13);
+    backdrop-filter: blur(12px);
+}
+
+/* Form labels */
+.auth label {
+    color: #173b50;
+    font-size: 0.95rem;
+    margin-top: 0.65rem;
+}
+
+/* Input fields */
+.auth input {
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    background: #f5fafb;
+    border: 1px solid #cbdde2;
+    border-radius: 11px;
+    transition: all 0.25s ease;
+}
+
+.auth input:focus {
+    background: #ffffff;
+    border-color: #168b91;
+    outline: 3px solid rgba(22, 139, 145, 0.16);
+    box-shadow: 0 4px 12px rgba(22, 139, 145, 0.08);
+}
+
+/* Main account button */
+.auth button {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 1.3rem;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #176b78, #168b91);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(23, 107, 120, 0.25);
+}
+
+/* Text underneath the form */
+.container:has(> form.auth) > p {
+    text-align: center;
+    margin-top: 1.2rem;
+    color: #334e60;
+}
+
+.container:has(> form.auth) > p a {
+    color: #087b83;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.container:has(> form.auth) > p a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile adjustment */
+@media (max-width: 480px) {
+    .container:has(> form.auth) {
+        padding: 2rem 1rem;
+    }
+
+    .container > form.auth {
+        padding: 1.5rem;
+        border-radius: 17px;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .auth input,
+    .auth button {
+        transition: none;
+    }
+
+    .auth button:hover {
+        transform: none;
+    }
+}
+
+/* =========================================
+   REAL OCEAN VIDEO BACKGROUND
+========================================= */
+
+.ocean-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #063b55;
+    pointer-events: none;
+}
+
+.ocean-background video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Dark overlay to keep the form readable */
+.ocean-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 32, 52, 0.48);
+}
+
+/* Keep account content above the video */
+.container:has(> form.auth) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Reduced-motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .ocean-background video {
+        display: none;
+    }
+}
+/* Keep the navigation above the ocean video */
+body:has(.ocean-background) > .nav,
+body:has(.ocean-background) header.nav {
+    position: relative;
+    z-index: 20;
+}
+/* =========================================
+   SIGNUP PAGE TEXT AND NAVIGATION
+========================================= */
+
+/* Clear heading above the form */
+.container:has(> form.auth) h1 {
+    color: #ffffff;
+    text-shadow: 0 3px 12px rgba(0, 20, 35, 0.85);
+}
+
+/* Account links */
+.account-links {
+    width: 100%;
+    max-width: 460px;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.account-links p {
+    color: #ffffff;
+    font-weight: 600;
+    text-shadow: 0 2px 7px rgba(0, 20, 35, 0.9);
+}
+
+.account-links p a {
+    color: #7ffff0;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Back to Home */
+.back-home {
+    display: inline-block;
+    margin-top: 0.7rem;
+    padding: 0.65rem 1.2rem;
+    color: #ffffff;
+    background: rgba(5, 43, 65, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.back-home:hover {
+    background: #087b83;
+    transform: translateY(-2px);
+    color: #ffffff;
+}
+
+.back-home:focus-visible,
+.account-links a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .back-home {
+        transition: none;
+    }
+
+    .back-home:hover {
+        transform: none;
+    }
+}
+/* Login page account links */
+.container:has(> form.auth) > p {
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 2px 7px rgba(0, 20, 35, 0.9);
+}
+
+.container:has(> form.auth) > p a {
+    color: #7ffff0;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.container:has(> form.auth) > p a:hover {
+    color: #ffffff;
+}
+/* Account form placeholders */
+.auth input::placeholder {
+    color: #647b89;
+    opacity: 1;
+    font-size: 0.9rem;
+}
+
+.auth input:focus::placeholder {
+    color: #9aabb4;
+}

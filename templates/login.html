@@ -2,8 +2,16 @@
 {% extends "base.html" %}
 
 {% block title %}Log in{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='account.css') }}">
+{% endblock %}
 
 {% block content %}
+<div class="ocean-background" aria-hidden="true">
+    <video autoplay muted loop playsinline>
+        <source src="{{ url_for('static', filename='ocean-wave.mp4') }}" type="video/mp4">
+    </video>
+</div>
 <h1>Log in</h1>
 
 <form method="post" action="{{ url_for('login') }}" novalidate class="auth">
@@ -15,6 +23,7 @@
         type="email"
         name="email"
         value="{{ data.get('email', '') }}"
+        placeholder="Enter your email address"
         autocomplete="email"
         required
         {% if errors.get('email') %}
@@ -33,6 +42,7 @@
         id="password"
         type="password"
         name="password"
+        placeholder="Enter your password"
         autocomplete="current-password"
         required
         {% if errors.get('password') %}
@@ -50,8 +60,14 @@
 
 </form>
 
-<p>
-    No account?
-    <a href="{{ url_for('signup') }}">Sign up</a>.
-</p>
+<div class="account-links">
+    <p>
+        No account?
+        <a href="{{ url_for('signup') }}">Sign up</a>.
+    </p>
+
+    <a class="back-home" href="{{ url_for('home') }}">
+        ← Back to Home
+    </a>
+</div>
 {% endblock %}
