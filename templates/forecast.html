@@ -22,10 +22,6 @@
       <p class="forecast-eyebrow">SURF CONDITIONS</p>
       <h1>{{ result.spot }}</h1>
 
-      {% if result.stale %}
-        <p class="hint">Showing the last saved forecast. The live data could not be refreshed just now.</p>
-      {% endif %}
-
       <p class="forecast-intro">
         Explore the upcoming wave and wind conditions.
       </p>
@@ -162,9 +158,9 @@
 
   </section>
 
-  <a class="back-link" href="{{ url_for('home') }}">
-    ← Back to all surf spots
-  </a>
+ <a class="back-link" href="{{ url_for('home') }}">
+    Back to all surf spots
+</a>
 
 </article>
 

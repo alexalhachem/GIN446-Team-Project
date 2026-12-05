@@ -13,7 +13,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 FORECAST_DAYS = 4
 TIMEZONE = "Asia/Beirut"
-TIMEOUT = 10
+TIMEOUT = 8
 
 
 def get_marine(lat, long):
@@ -271,6 +271,7 @@ def rows_for_day(rows, day): # filters 24x4 rows to get 24 rows for the same day
 
 
 def wave_range(day_rows):
+    """Smallest and biggest wave height during the daylight hours."""
     heights = []
     for row in day_rows:
         hour = int(row["time"][11:13])
@@ -320,29 +321,6 @@ CACHE_SECONDS = 3600     # reuse a forecast for 1 hour
 _cache = {}             # spot_key -> {"time": when saved, "result": forecast}
 
 
-RETRY_ATTEMPTS = 2
-RETRY_BACKOFF = [2]  # seconds to wait before attempt 2
-MAX_RETRY_DELAY = 15  # cap so one request can't block a gunicorn worker for too long
-
-
-def _retry_delay(attempt, error):
-    # Open-Meteo rate-limits by IP (no API key). Shared/pooled egress IPs
-    # (e.g. on Render) can trip this even when this app's own call volume
-    # is low, so a 429 gets a longer wait than other errors. Capped so the
-    # whole request (two HTTP calls x two attempts, see get_spot_forecast)
-    # stays well under the gunicorn worker timeout.
-    response = getattr(error, "response", None)
-    if response is not None and response.status_code == 429:
-        retry_after = response.headers.get("Retry-After")
-        if retry_after is not None:
-            try:
-                return min(float(retry_after), MAX_RETRY_DELAY)
-            except ValueError:
-                pass
-        return min(RETRY_BACKOFF[attempt] * 3, MAX_RETRY_DELAY)
-    return RETRY_BACKOFF[attempt]
-
-
 def get_spot_forecast(spot_key):
     spot = SPOTS.get(spot_key)
     if spot is None:
@@ -353,32 +331,10 @@ def get_spot_forecast(spot_key):
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
 
-    # A single slow or rate-limited call should not break the page
-    days = None
-    last_error = None
-    for attempt in range(RETRY_ATTEMPTS):
-        try:
-            days = get_forecast(spot["lat"], spot["long"])
-            break
-        except (requests.exceptions.RequestException, KeyError) as e:
-            last_error = e
-            print("Forecast error (try", attempt + 1, "):", repr(e), flush=True)
-            if attempt < RETRY_ATTEMPTS - 1:
-                time.sleep(_retry_delay(attempt, e))
-
-    if days is None:
-        # All tries failed: show the last saved forecast if we have one,
-        # even if it is older than CACHE_SECONDS, rather than a bare error
-        if saved is not None:
-            old = dict(saved["result"])
-            old["stale"] = True
-            return old
-        response = getattr(last_error, "response", None)
-        if response is not None and response.status_code == 429:
-            error = "Forecast service is rate-limited right now. Try again in a minute."
-        else:
-            error = "Forecast service is unavailable. Try again later."
-        return {"ok": False, "error": error}
+    try:
+        days = get_forecast(spot["lat"], spot["long"])
+    except (requests.exceptions.RequestException, KeyError):
+        return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
 
     result = {"ok": True, "spot": spot["name"], "days": days}
     _cache[spot_key] = {"time": time.time(), "result": result}
