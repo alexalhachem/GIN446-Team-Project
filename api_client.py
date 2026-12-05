@@ -13,7 +13,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 FORECAST_DAYS = 4
 TIMEZONE = "Asia/Beirut"
-TIMEOUT = 15
+TIMEOUT = 10
 
 
 def get_marine(lat, long):
@@ -319,23 +319,26 @@ CACHE_SECONDS = 3600     # reuse a forecast for 1 hour
 _cache = {}             # spot_key -> {"time": when saved, "result": forecast}
 
 
-RETRY_ATTEMPTS = 3
-RETRY_BACKOFF = [1, 4, 9]  # seconds to wait before attempts 2 and 3
+RETRY_ATTEMPTS = 2
+RETRY_BACKOFF = [2]  # seconds to wait before attempt 2
+MAX_RETRY_DELAY = 15  # cap so one request can't block a gunicorn worker for too long
 
 
 def _retry_delay(attempt, error):
     # Open-Meteo rate-limits by IP (no API key). Shared/pooled egress IPs
     # (e.g. on Render) can trip this even when this app's own call volume
-    # is low, so a 429 gets a longer wait than other errors.
+    # is low, so a 429 gets a longer wait than other errors. Capped so the
+    # whole request (two HTTP calls x two attempts, see get_spot_forecast)
+    # stays well under the gunicorn worker timeout.
     response = getattr(error, "response", None)
     if response is not None and response.status_code == 429:
         retry_after = response.headers.get("Retry-After")
         if retry_after is not None:
             try:
-                return float(retry_after)
+                return min(float(retry_after), MAX_RETRY_DELAY)
             except ValueError:
                 pass
-        return RETRY_BACKOFF[attempt] * 3
+        return min(RETRY_BACKOFF[attempt] * 3, MAX_RETRY_DELAY)
     return RETRY_BACKOFF[attempt]
 
 
