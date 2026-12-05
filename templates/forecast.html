@@ -1,8 +1,13 @@
+
 {% extends "base.html" %}
+
 {% block title %}Surf forecast{% endblock %}
+
 {% block content %}
 {% if not result.ok %}
-  <p class="alert-error" role="alert"><strong>Error:</strong> {{ result.error }}</p>
+  <p class="alert-error" role="alert">
+    <strong>Error:</strong> {{ result.error }}
+  </p>
 {% else %}
 <article class="detail">
   <h1>{{ result.spot }}</h1>
@@ -32,24 +37,60 @@
   {% endif %}
 
   {% for day in result.days %}
-    <h2>{{ day.date }}: {{ day.rating.label }}{% if day.rating.score is not none %} ({{ day.rating.score }}){% endif %}</h2>
+    <h2>
+      {{ day.date }}: {{ day.rating.label }}{% if day.rating.score is not none %} ({{ day.rating.score }}){% endif %}
+    </h2>
+
     {% if day.waves %}
       <p>Waves: {{ day.waves.min }} to {{ day.waves.max }} m</p>
     {% endif %}
+
     {% if day.window %}
-      <p>Best window: {{ day.window.start }} to {{ day.window.end }} ({{ day.window.rating }})</p>
+      <p>
+        Best window: {{ day.window.start }} to {{ day.window.end }}
+        ({{ day.window.rating }})
+      </p>
     {% endif %}
+
+    <div class="chart-container">
+      <h3>Hourly Surf Conditions</h3>
+      <canvas
+        id="forecast-chart-{{ loop.index0 }}"
+        aria-label="Hourly wave, swell, and wind conditions"
+        role="img">
+      </canvas>
+    </div>
+
     <ul>
       {% for h in day.hours %}
         {% if h.time[11:13]|int >= 6 and h.time[11:13]|int <= 17 %}
-          <li>{{ h.time[11:16] }}: {{ h.rating }}
-            {% if h.wave_height is not none %} &middot; {{ "%.1f"|format(h.wave_height) }} m{% endif %}
-            {% if h.wind_speed is not none %} &middot; {% if h.wind_label != "Unavailable" %}{{ h.wind_label }} {% endif %}{{ "%.0f"|format(h.wind_speed) }} km/h{% endif %}
+          <li>
+            {{ h.time[11:16] }}: {{ h.rating }}
+            {% if h.wave_height is not none %}
+              &middot; {{ "%.1f"|format(h.wave_height) }} m
+            {% endif %}
+            {% if h.wind_speed is not none %}
+              &middot;
+              {% if h.wind_label != "Unavailable" %}
+                {{ h.wind_label }}
+              {% endif %}
+              {{ "%.0f"|format(h.wind_speed) }} km/h
+            {% endif %}
           </li>
         {% endif %}
       {% endfor %}
     </ul>
   {% endfor %}
 </article>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if result.ok %}
+<script>
+  window.forecastDays = {{ result.days | tojson }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='forecast.js') }}"></script>
 {% endif %}
 {% endblock %}
