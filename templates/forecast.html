@@ -1,28 +1,18 @@
 
 {% extends "base.html" %}
 
-{% block title %}{{ result.spot if result.ok else "Surf Forecast" }} | Surf Window{% endblock %}
+{% block title %}{{ spot.name }} | Surf Window{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='forecast.css') }}">
 {% endblock %}
 {% block content %}
-
-{% if not result.ok %}
-
-  <div class="forecast-error">
-    <h1>Forecast unavailable</h1>
-    <p>{{ result.error }}</p>
-    <a class="btn" href="{{ url_for('home') }}">Back to surf spots</a>
-  </div>
-
-{% else %}
 
 <article class="detail forecast-dashboard">
 
   <header class="forecast-header">
     <div>
       <p class="forecast-eyebrow">SURF CONDITIONS</p>
-      <h1>{{ result.spot }}</h1>
+      <h1>{{ spot.name }}</h1>
 
       <p class="forecast-intro">
         Explore the upcoming wave and wind conditions.
@@ -42,7 +32,7 @@
           <form method="post" action="{{ url_for('favorites_add') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="spot_key" value="{{ spot_key }}">
-            <input type="hidden" name="spot_name" value="{{ result.spot }}">
+            <input type="hidden" name="spot_name" value="{{ spot.name }}">
             <input type="hidden" name="next" value="{{ request.path }}">
             <button class="btn save">Save to favorites</button>
           </form>
@@ -55,109 +45,12 @@
     </div>
   </header>
 
-  <section class="forecast-days">
-
-    {% for day in result.days %}
-
-      <section class="forecast-day">
-
-        <div class="day-heading">
-          <div>
-            <p class="forecast-eyebrow">DAILY FORECAST</p>
-            <h2>{{ day.date }}</h2>
-          </div>
-
-          <span class="rating-badge rating-{{ day.rating.label|lower }}">
-            {{ day.rating.label }}
-            {% if day.rating.score is not none %}
-              · {{ day.rating.score }}/10
-            {% endif %}
-          </span>
-        </div>
-
-        <div class="forecast-summary">
-
-          <div class="summary-card">
-            <span class="summary-label">WAVE RANGE</span>
-            {% if day.waves %}
-              <strong>{{ day.waves.min }} – {{ day.waves.max }} m</strong>
-            {% else %}
-              <strong>Unavailable</strong>
-            {% endif %}
-          </div>
-
-          <div class="summary-card">
-            <span class="summary-label">BEST WINDOW</span>
-            {% if day.window %}
-              <strong>{{ day.window.start }} – {{ day.window.end }}</strong>
-              <span class="summary-detail">{{ day.window.rating }} conditions</span>
-            {% else %}
-              <strong>No suitable window</strong>
-            {% endif %}
-          </div>
-
-        </div>
-
-        <div class="chart-container">
-
-          <h3>Hourly surf conditions</h3>
-
-          <p class="chart-description">
-            Wave height, swell height, and wind speed throughout daylight hours.
-          </p>
-
-          <div class="chart-canvas-wrapper">
-            <canvas
-              id="forecast-chart-{{ loop.index0 }}"
-              aria-label="Hourly wave, swell, and wind conditions"
-              role="img">
-            </canvas>
-          </div>
-
-        </div>
-
-        <details class="hourly-details">
-          <summary>View hourly forecast details</summary>
-
-          <div class="hourly-list">
-            {% for h in day.hours %}
-              {% if h.time[11:13]|int >= 6 and h.time[11:13]|int <= 17 %}
-                <div class="hour-row">
-                  <strong class="hour-time">{{ h.time[11:16] }}</strong>
-
-                  <span class="hour-rating rating-{{ h.rating|lower }}">
-                    {{ h.rating }}
-                  </span>
-
-                  <span>
-                    {% if h.wave_height is not none %}
-                      {{ "%.1f"|format(h.wave_height) }} m waves
-                    {% else %}
-                      Waves unavailable
-                    {% endif %}
-                  </span>
-
-                  <span>
-                    {% if h.wind_speed is not none %}
-                      {{ "%.0f"|format(h.wind_speed) }} km/h wind
-                    {% else %}
-                      Wind unavailable
-                    {% endif %}
-                  </span>
-
-                  <span class="wind-label">
-                    {{ h.wind_label }}
-                  </span>
-                </div>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </details>
-
-      </section>
-
-    {% endfor %}
-
+  <section class="forecast-days"
+           id="forecast-days"
+           data-lat="{{ spot.lat }}"
+           data-long="{{ spot.long }}"
+           data-spot="{{ spot_key }}">
+    <p>Loading forecast...</p>
   </section>
 
  <a class="back-link" href="{{ url_for('home') }}">
@@ -166,16 +59,9 @@
 
 </article>
 
-{% endif %}
-
 {% endblock %}
 
 {% block scripts %}
-{% if result.ok %}
-<script>
-  window.forecastDays = {{ result.days | tojson }};
-</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="{{ url_for('static', filename='forecast.js') }}"></script>
-{% endif %}
+<script src="{{ url_for('static', filename='forecast.js') }}" defer></script>
 {% endblock %}

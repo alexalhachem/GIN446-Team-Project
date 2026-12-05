@@ -12,7 +12,7 @@ import os
 import secrets
 
 from flask import (Flask, render_template, request, redirect, url_for,
-                   session, flash, abort)
+                   session, flash, abort, jsonify)
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -64,12 +64,27 @@ def home():
 
 @app.route("/forecast/<spot_key>")
 def forecast(spot_key):
-    """Surf forecast page for one spot."""
+    """Surf forecast page for one spot. The browser fetches Open-Meteo itself."""
     errors, spot_key = validate_spot(spot_key)
     if errors:
         abort(404)
-    result = api_client.get_spot_forecast(spot_key)
-    return render_template("forecast.html", result=result, spot_key=spot_key)
+    spot = api_client.SPOTS[spot_key]
+    return render_template("forecast.html", spot=spot, spot_key=spot_key)
+
+
+@app.route("/api/forecast/<spot_key>", methods=["POST"])
+def api_forecast(spot_key):
+    """Receive raw Open-Meteo data fetched by the browser, rate it, send it back."""
+    errors, spot_key = validate_spot(spot_key)
+    if errors:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    try:
+        days = api_client.build_forecast(data["marine"], data["wind"])
+    except (KeyError, TypeError, ValueError, IndexError):
+        return jsonify({"ok": False, "error": "Bad forecast data."}), 400
+    html = render_template("forecast_days.html", days=days)
+    return jsonify({"ok": True, "days": days, "html": html})
 
 
 # ---------- authentication -----------------------------------------

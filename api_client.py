@@ -282,9 +282,7 @@ def wave_range(day_rows):
     return {"min": round(min(heights), 1), "max": round(max(heights), 1)}
 
 
-def get_forecast(lat, long):
-    marine = get_marine(lat, long)
-    wind = get_wind(lat, long)
+def build_forecast(marine, wind):
     rows = merge_hourly(marine, wind)
 
     days = []
@@ -309,6 +307,11 @@ def get_forecast(lat, long):
             "hours": day_rows,
         })
     return forecast
+
+
+def get_forecast(lat, long):
+    return build_forecast(get_marine(lat, long), get_wind(lat, long))
+
 
 SPOTS = {
     "batroun": {"name": "Batroun", "lat": 34.2553, "long": 35.6581},

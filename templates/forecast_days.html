@@ -1,0 +1,100 @@
+{% for day in days %}
+
+  <section class="forecast-day">
+
+    <div class="day-heading">
+      <div>
+        <p class="forecast-eyebrow">DAILY FORECAST</p>
+        <h2>{{ day.date }}</h2>
+      </div>
+
+      <span class="rating-badge rating-{{ day.rating.label|lower }}">
+        {{ day.rating.label }}
+        {% if day.rating.score is not none %}
+          · {{ day.rating.score }}/10
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="forecast-summary">
+
+      <div class="summary-card">
+        <span class="summary-label">WAVE RANGE</span>
+        {% if day.waves %}
+          <strong>{{ day.waves.min }} – {{ day.waves.max }} m</strong>
+        {% else %}
+          <strong>Unavailable</strong>
+        {% endif %}
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-label">BEST WINDOW</span>
+        {% if day.window %}
+          <strong>{{ day.window.start }} – {{ day.window.end }}</strong>
+          <span class="summary-detail">{{ day.window.rating }} conditions</span>
+        {% else %}
+          <strong>No suitable window</strong>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <div class="chart-container">
+
+      <h3>Hourly surf conditions</h3>
+
+      <p class="chart-description">
+        Wave height, swell height, and wind speed throughout daylight hours.
+      </p>
+
+      <div class="chart-canvas-wrapper">
+        <canvas
+          id="forecast-chart-{{ loop.index0 }}"
+          aria-label="Hourly wave, swell, and wind conditions"
+          role="img">
+        </canvas>
+      </div>
+
+    </div>
+
+    <details class="hourly-details">
+      <summary>View hourly forecast details</summary>
+
+      <div class="hourly-list">
+        {% for h in day.hours %}
+          {% if h.time[11:13]|int >= 6 and h.time[11:13]|int <= 17 %}
+            <div class="hour-row">
+              <strong class="hour-time">{{ h.time[11:16] }}</strong>
+
+              <span class="hour-rating rating-{{ h.rating|lower }}">
+                {{ h.rating }}
+              </span>
+
+              <span>
+                {% if h.wave_height is not none %}
+                  {{ "%.1f"|format(h.wave_height) }} m waves
+                {% else %}
+                  Waves unavailable
+                {% endif %}
+              </span>
+
+              <span>
+                {% if h.wind_speed is not none %}
+                  {{ "%.0f"|format(h.wind_speed) }} km/h wind
+                {% else %}
+                  Wind unavailable
+                {% endif %}
+              </span>
+
+              <span class="wind-label">
+                {{ h.wind_label }}
+              </span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </details>
+
+  </section>
+
+{% endfor %}
