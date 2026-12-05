@@ -11,9 +11,6 @@
 {% else %}
 <article class="detail">
   <h1>{{ result.spot }}</h1>
-  {% if result.stale %}
-    <p class="hint">Showing the last saved forecast. The live data could not be refreshed just now.</p>
-  {% endif %}
 
   {% if current_user %}
     {% if spot_key in favorite_ids %}
