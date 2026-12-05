@@ -13,7 +13,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 FORECAST_DAYS = 4
 TIMEZONE = "Asia/Beirut"
-TIMEOUT = 8
+TIMEOUT = 20
 
 
 def get_marine(lat, long):
