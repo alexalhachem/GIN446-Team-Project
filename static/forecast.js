@@ -33,8 +33,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         new Chart(canvas, {
             type: "line",
+
             data: {
                 labels: labels,
+
                 datasets: [
                     {
                         label: "Wave Height (m)",
@@ -66,21 +68,46 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 ]
             },
+
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+
                 interaction: {
                     intersect: false,
                     mode: "index"
                 },
+
+                layout: {
+                    padding: {
+                        top: 5,
+                        bottom: 5
+                    }
+                },
+
                 plugins: {
                     legend: {
-                        position: "bottom"
+                        display: true,
+                        position: "bottom",
+                        align: "center",
+
+                        labels: {
+                            boxWidth: 12,
+                            boxHeight: 12,
+                            padding: 8,
+                            usePointStyle: true,
+
+                            font: {
+                                size: 10
+                            }
+                        }
                     },
+
                     tooltip: {
                         enabled: true
                     }
                 },
+
                 scales: {
                     x: {
                         title: {
@@ -88,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             text: "Time"
                         }
                     },
+
                     y: {
                         beginAtZero: true,
                         title: {
@@ -95,14 +123,17 @@ document.addEventListener("DOMContentLoaded", function () {
                             text: "Height (m)"
                         }
                     },
+
                     windAxis: {
                         type: "linear",
                         position: "right",
                         beginAtZero: true,
+
                         title: {
                             display: true,
                             text: "Wind Speed (km/h)"
                         },
+
                         grid: {
                             drawOnChartArea: false
                         }
