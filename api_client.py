@@ -319,6 +319,26 @@ CACHE_SECONDS = 3600     # reuse a forecast for 1 hour
 _cache = {}             # spot_key -> {"time": when saved, "result": forecast}
 
 
+RETRY_ATTEMPTS = 3
+RETRY_BACKOFF = [1, 4, 9]  # seconds to wait before attempts 2 and 3
+
+
+def _retry_delay(attempt, error):
+    # Open-Meteo rate-limits by IP (no API key). Shared/pooled egress IPs
+    # (e.g. on Render) can trip this even when this app's own call volume
+    # is low, so a 429 gets a longer wait than other errors.
+    response = getattr(error, "response", None)
+    if response is not None and response.status_code == 429:
+        retry_after = response.headers.get("Retry-After")
+        if retry_after is not None:
+            try:
+                return float(retry_after)
+            except ValueError:
+                pass
+        return RETRY_BACKOFF[attempt] * 3
+    return RETRY_BACKOFF[attempt]
+
+
 def get_spot_forecast(spot_key):
     spot = SPOTS.get(spot_key)
     if spot is None:
@@ -329,24 +349,32 @@ def get_spot_forecast(spot_key):
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
 
-    # Try twice: a single slow or failed call should not break the page
+    # A single slow or rate-limited call should not break the page
     days = None
-    for attempt in range(2):
+    last_error = None
+    for attempt in range(RETRY_ATTEMPTS):
         try:
             days = get_forecast(spot["lat"], spot["long"])
             break
         except (requests.exceptions.RequestException, KeyError) as e:
+            last_error = e
             print("Forecast error (try", attempt + 1, "):", repr(e), flush=True)
-            if attempt == 0:
-                time.sleep(1)
+            if attempt < RETRY_ATTEMPTS - 1:
+                time.sleep(_retry_delay(attempt, e))
 
     if days is None:
-        # Both tries failed: show the last saved forecast if we have one
+        # All tries failed: show the last saved forecast if we have one,
+        # even if it is older than CACHE_SECONDS, rather than a bare error
         if saved is not None:
             old = dict(saved["result"])
             old["stale"] = True
             return old
-        return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
+        response = getattr(last_error, "response", None)
+        if response is not None and response.status_code == 429:
+            error = "Forecast service is rate-limited right now. Try again in a minute."
+        else:
+            error = "Forecast service is unavailable. Try again later."
+        return {"ok": False, "error": error}
 
     result = {"ok": True, "spot": spot["name"], "days": days}
     _cache[spot_key] = {"time": time.time(), "result": result}
