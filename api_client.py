@@ -310,6 +310,39 @@ def get_forecast(lat, long):
         })
     return forecast
 
+
+def build_forecast(marine, wind):
+    rows = merge_hourly(marine, wind)
+    days = []
+    
+    for row in rows:
+        day = row["time"][:10]
+        if day not in days: # avoids duplicating 23 times for each day at every hour
+            days.append(day)
+
+    forecast = []
+    for day in days:
+        day_rows = rows_for_day(rows, day)
+
+        for row in day_rows:
+            row["rating"] = rate_hour(row)
+            row["wind_label"] = wind_condition(row["wind_speed"], row["wind_direction"], row["swell_direction"])
+
+        forecast.append({
+            "date": day,
+            "rating": rate_day(day_rows),
+            "window": best_window(day_rows),
+            "waves": wave_range(day_rows),
+            "hours": day_rows,
+        })    
+    
+    return forecast
+
+
+def get_forecast(lat, long):
+    return build_forecast(get_marine(lat, long), get_wind(lat, long))
+
+
 SPOTS = {
     "batroun": {"name": "Batroun", "lat": 34.2553, "long": 35.6581},
     "amchit": {"name": "Amchit", "lat": 34.1478, "long": 35.6444},
@@ -330,8 +363,10 @@ def get_spot_forecast(spot_key):
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
 
-    days = get_forecast(spot["lat"], spot["long"])
-    
+    try:
+        days = get_forecast(spot["lat"], spot["long"])
+    except (requests.exceptions.RequestException, KeyError):
+        return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
 
     result = {"ok": True, "spot": spot["name"], "days": days}
     _cache[spot_key] = {"time": time.time(), "result": result} # we wrap the result and add time to track expiry

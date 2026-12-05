@@ -1,0 +1,19 @@
+{% for day in days %}
+  <h2>{{ day.date }}: {{ day.rating.label }}{% if day.rating.score is not none %} ({{ day.rating.score }}){% endif %}</h2>
+  {% if day.waves %}
+    <p>Waves: {{ day.waves.min }} to {{ day.waves.max }} m</p>
+  {% endif %}
+  {% if day.window %}
+    <p>Best window: {{ day.window.start }} to {{ day.window.end }} ({{ day.window.rating }})</p>
+  {% endif %}
+  <ul>
+    {% for h in day.hours %}
+      {% if h.time[11:13]|int >= 6 and h.time[11:13]|int <= 17 %}
+        <li>{{ h.time[11:16] }}: {{ h.rating }}
+          {% if h.wave_height is not none %} &middot; {{ "%.1f"|format(h.wave_height) }} m{% endif %}
+          {% if h.wind_speed is not none %} &middot; {% if h.wind_label != "Unavailable" %}{{ h.wind_label }} {% endif %}{{ "%.0f"|format(h.wind_speed) }} km/h{% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% endfor %}

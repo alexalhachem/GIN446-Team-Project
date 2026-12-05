@@ -1,0 +1,37 @@
+const box = document.getElementById("forecast-days");
+const lat = box.dataset.lat;
+const long = box.dataset.long;
+const spotKey = box.dataset.spot;
+
+const marineUrl = "https://marine-api.open-meteo.com/v1/marine?latitude=" + lat +
+  "&longitude=" + long +
+  "&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction" +
+  "&timezone=Asia%2FBeirut&forecast_days=4&cell_selection=sea";
+
+const windUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
+  "&longitude=" + long +
+  "&hourly=wind_speed_10m,wind_direction_10m" +
+  "&timezone=Asia%2FBeirut&forecast_days=4&wind_speed_unit=kmh";
+
+async function loadForecast() {
+  try {
+    const [m, w] = await Promise.all([fetch(marineUrl), fetch(windUrl)]);
+    if (!m.ok || !w.ok) throw new Error("Open-Meteo " + m.status + " / " + w.status);
+    const marine = (await m.json()).hourly;
+    const wind = (await w.json()).hourly;
+
+    const res = await fetch("/api/forecast/" + spotKey, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({marine: marine, wind: wind})
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    box.innerHTML = data.html;
+  } catch (e) {
+    console.error(e);
+    box.textContent = "Forecast service is unavailable. Try again later.";
+  }
+}
+
+loadForecast();
