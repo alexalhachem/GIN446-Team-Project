@@ -13,7 +13,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 WIND_URL = "https://api.open-meteo.com/v1/forecast"
 FORECAST_DAYS = 4
 TIMEZONE = "Asia/Beirut"
-TIMEOUT = 20
+TIMEOUT = 8
 
 
 def get_marine(lat, long):
@@ -330,10 +330,8 @@ def get_spot_forecast(spot_key):
     if saved is not None and time.time() - saved["time"] < CACHE_SECONDS:
         return saved["result"]
 
-    try:
-        days = get_forecast(spot["lat"], spot["long"])
-    except (requests.exceptions.RequestException, KeyError):
-        return {"ok": False, "error": "Forecast service is unavailable. Try again later."}
+    days = get_forecast(spot["lat"], spot["long"])
+    
 
     result = {"ok": True, "spot": spot["name"], "days": days}
     _cache[spot_key] = {"time": time.time(), "result": result} # we wrap the result and add time to track expiry
