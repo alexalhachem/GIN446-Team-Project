@@ -188,7 +188,7 @@ class AccountsFavoritesTests(unittest.TestCase):
 
     def test_favorite_add_list_reopen_remove(self):
         self.signup()
-        self.assertIn(b"No favorites yet", self.client.get("/favorites").data)
+        self.assertIn(b"Your surf list is waiting!", self.client.get("/favorites").data)
         response = self.post("/favorites/add", {"spot_key": " BATROUN ", "spot_name": "Forged"})
         self.assertEqual(response.location, "/favorites")
         with self.app.app_context():
@@ -202,7 +202,7 @@ class AccountsFavoritesTests(unittest.TestCase):
             forecast.assert_called_once_with("batroun")
         self.post("/favorites/remove", {"spot_key": "batroun"})
         self.post("/favorites/remove", {"spot_key": "batroun"})
-        self.assertIn(b"No favorites yet", self.client.get("/favorites").data)
+        self.assertIn(b"Your surf list is waiting!", self.client.get("/favorites").data)
 
     def test_duplicate_favorites(self):
         self.signup()
@@ -322,7 +322,7 @@ class AccountsFavoritesTests(unittest.TestCase):
                 page = self.client.get("/forecast/" + key)
                 self.assertEqual(page.status_code, 200)
                 self.assertIn(spot["name"].encode(), page.data)
-                self.assertIn(b"Log in</a> to save", page.data)
+                self.assertIn(b"Log in to save this spot", page.data)
                 forecast.assert_called_once_with(key)
         with patch.object(self.module.api_client, "get_spot_forecast") as forecast:
             self.assertEqual(self.client.get("/forecast/invalid").status_code, 404)
